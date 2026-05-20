@@ -1,0 +1,19 @@
+
+{
+  "skills": {
+    "dir": "./skills",
+    "autoDiscover": true,
+    "systemPromptInjection": true
+  },
+  "eligibility": {
+    "enabled": true
+  },
+  "security": {
+    "enabled": true,
+    "level": "standard"
+  },
+  "execution": {
+    "timeout": 60000
+  }
+}
+

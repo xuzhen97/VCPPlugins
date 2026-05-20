@@ -1,0 +1,76 @@
+{
+    "manifestVersion": "1.0.0",
+    "name": "AgentSkills",
+    "displayName": "智能技能插件",
+    "version": "1.0.0",
+    "description": "实现 Agent Skills 开放标准。允许 AI 发现、加载和执行 skills 目录中的技能。这是执行技能脚本的**首选工具**，本版本借鉴了 OpenClaw 的优秀设计，兼容 OpenClaw的 skill技能。",
+    "author": "VCP Team",
+    "pluginType": "hybridservice",
+    "entryPoint": {
+        "script": "AgentSkills.js"
+    },
+    "communication": {
+        "protocol": "direct",
+        "timeout": 30000
+    },
+    "configSchema": {
+        "DebugMode": {
+            "type": "boolean",
+            "description": "是否启用调试模式，打印详细日志",
+            "default": false
+        },
+        "SkillsDir": {
+            "type": "string",
+            "description": "技能目录路径。默认自动检测：优先使用 VCP 全局 skills 目录（项目根目录下的 skills 文件夹），如不存在则使用插件自带的 skills 目录。",
+            "default": ""
+        },
+        "PYTHON_PATH": {
+            "type": "string",
+            "description": "Python 解释器路径。默认自动检测：优先使用 VCP 内置 Python (runtimes/python/python.exe)，如不存在则使用系统 Python。",
+            "default": ""
+        }
+    },
+    "capabilities": {
+        "priority": 10,
+        "applicableScenarios": [
+            "执行技能脚本（如 bilibili-all-in-one、code-review、test-generator）",
+            "使用已安装的技能功能（如视频下载、字幕处理、代码审查）",
+            "访问特定工具的能力（如 Excel/Word 文档处理）",
+            "当用户请求涉及已安装技能的任意功能时"
+        ],
+        "systemPromptPlaceholders": [
+            {
+                "placeholder": "{{AgentSkillsAvailable}}",
+                "description": "列出 skills 目录中发现的所有可用 Agent Skills，包含描述和触发词。",
+                "isDynamic": true
+            }
+        ],
+        "invocationCommands": [
+            {
+                "command": "discover-skills",
+                "description": "发现 skills 目录中所有可用的 Agent Skills。返回技能列表，包含名称、描述和能力。**当你不确定有哪些可用技能时，首先调用此命令**。",
+                "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」AgentSkills「末」,\ncommand:「始」discover-skills「末」\n<<<[END_TOOL_REQUEST]>>>"
+            },
+            {
+                "command": "load-skill",
+                "description": "加载指定技能的指令到上下文中。技能指令将追加到系统提示词。\n- `skill_name`: 要加载的技能名称（定义在 SKILL.md 的 frontmatter 中）。\n**使用场景**：当你想让 AI 使用某个技能的能力时，先加载它。",
+                "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」AgentSkills「末」,\ncommand:「始」load-skill「末」,\nskill_name:「始」code-review「末」\n<<<[END_TOOL_REQUEST]>>>"
+            },
+            {
+                "command": "execute-skill-script",
+                "description": "执行技能 scripts 目录中的脚本。**这是执行技能的主要方式**。\n- `skill_name`: 技能名称（如 bilibili-all-in-one）。\n- `script_name`: 要执行的脚本文件名（如 main.py）。\n- `action`: 操作名称（由技能的 skill.json 定义）。\n- 其他参数: 根据技能要求传递的额外参数。\n\n**参数说明**：\n- 插件会自动根据 `action` 推断子技能名称。\n- 如果自动推断失败，可以显式指定 `sub_skill` 参数。\n- 插件会自动设置 PYTHONPATH 和工作目录。",
+                "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」AgentSkills「末」,\ncommand:「始」execute-skill-script「末」,\nskill_name:「始」bilibili-all-in-one「末」,\nscript_name:「始」main.py「末」,\naction:「始」get_stats「末」,\nurl:「始」BV1h1dJBUEZ6「末」\n<<<[END_TOOL_REQUEST]>>>"
+            },
+            {
+                "command": "get-skill-info",
+                "description": "获取指定技能的详细信息，包含完整指令和可用脚本。\n- `skill_name`: 技能名称。\n**使用场景**：当你需要了解某个技能的具体能力时调用。",
+                "example": "<<<[TOOL_REQUEST]>>>\ntool_name:「始」AgentSkills「末」,\ncommand:「始」get-skill-info「末」,\nskill_name:「始」bilibili-all-in-one「末」\n<<<[END_TOOL_REQUEST]>>>"
+            }
+        ],
+        "notes": [
+            "**重要**：执行技能脚本时，**必须**使用 AgentSkills 插件，而不是 PowerShellExecutor。",
+            "AgentSkills 会自动设置正确的 PYTHONPATH 和工作目录。",
+            "如果脚本执行失败，先检查依赖是否安装（pip install -r requirements.txt）。"
+        ]
+    }
+}

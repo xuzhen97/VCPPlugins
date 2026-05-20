@@ -1,0 +1,46 @@
+{
+  "manifestVersion": "1.0.0",
+  "name": "VCPVikunjaBridge",
+  "displayName": "Vikunja API Bridge",
+  "pluginType": "hybridservice",
+  "version": "1.0.0",
+  "description": "Direct Vikunja API tool plugin for listing and creating tasks, labels, and projects for agent workflows.",
+  "entryPoint": {
+    "script": "VCPVikunjaBridge.js"
+  },
+  "communication": {
+    "protocol": "direct"
+  },
+  "configSchema": {
+    "VIKUNJA_BASE_URL": "string",
+    "VIKUNJA_API_TOKEN": "string"
+  },
+  "capabilities": {
+    "invocationCommands": [
+      {
+        "commandIdentifier": "listTasks",
+        "description": "Always call this command with `command: listTasks`. Use it to list Vikunja tasks with semantic filters (`done`, `not_done`, `completed_from`, `completed_to`, `due_from`, `due_to`, `project_id`, `project_name`, `label_ids`, `label_names`, `query`) plus native Vikunja passthrough parameters (`filter`, `filter_timezone`, `filter_include_nulls`, `sort_by`, `order_by`, `page`, `per_page`, `expand`). Example request fields: `{ \"command\": \"listTasks\", \"done\": true, \"label_names\": [\"日报\"] }`."
+      },
+      {
+        "commandIdentifier": "listLabels",
+        "description": "Always call this command with `command: listLabels`. Use it to list labels with `page`, `per_page`, and `query`. Example request fields: `{ \"command\": \"listLabels\", \"query\": \"日报\" }`."
+      },
+      {
+        "commandIdentifier": "listProjects",
+        "description": "Always call this command with `command: listProjects`. Use it to list projects with `page`, `per_page`, `query`, `is_archived`, and `expand`. Example request fields: `{ \"command\": \"listProjects\", \"query\": \"工作\" }`."
+      },
+      {
+        "commandIdentifier": "createTask",
+        "description": "Always call this command with `command: createTask`. Use it to create a task with `title`, `project_id` or `project_name`, optional `label_ids` or `label_names`, plus Vikunja task fields such as `description`, `priority`, `done`, `due_date`, `start_date`, `end_date`, `percent_done`, `hex_color`, `repeat_after`, `parent_task_id`, `bucket_id`, and `assignees`. Example request fields: `{ \"command\": \"createTask\", \"title\": \"整理日报\", \"project_name\": \"工作台\", \"label_names\": [\"日报\"] }`."
+      },
+      {
+        "commandIdentifier": "createLabel",
+        "description": "Always call this command with `command: createLabel`. Use it to create a label with `title`, optional `description`, and optional `hex_color`. Example request fields: `{ \"command\": \"createLabel\", \"title\": \"日报\" }`."
+      },
+      {
+        "commandIdentifier": "createProject",
+        "description": "Always call this command with `command: createProject`. Use it to create a project with `title`, optional `description`, `hex_color`, `is_favorite`, and `parent_project_id`. Example request fields: `{ \"command\": \"createProject\", \"title\": \"周报项目\" }`."
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "manifestVersion": "1.0.0",
+  "name": "ExampleEchoPlugin",
+  "version": "0.1.0",
+  "displayName": "示例回显插件",
+  "description": "一个最小可运行的同步插件模板，用于新插件起步。",
+  "author": "xuzhen97",
+  "pluginType": "synchronous",
+  "entryPoint": {
+    "type": "nodejs",
+    "command": "node index.js"
+  },
+  "communication": {
+    "protocol": "stdio",
+    "timeout": 30000
+  },
+  "capabilities": {
+    "invocationCommands": [
+      {
+        "commandIdentifier": "echo_text",
+        "description": "回显输入文本，可作为新插件开发起点。",
+        "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」你的名字「末」,\ntool_name:「始」ExampleEchoPlugin「末」,\ncommand:「始」echo_text「末」,\ntext:「始」hello world「末」\n<<<[END_TOOL_REQUEST]>>>"
+      }
+    ]
+  }
+}

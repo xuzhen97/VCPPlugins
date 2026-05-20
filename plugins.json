@@ -1,0 +1,24 @@
+{
+  "plugins": [
+    {
+      "name": "VCPVikunjaBridge",
+      "displayName": "Vikunja API Bridge",
+      "description": "Direct Vikunja API tool plugin for listing and creating tasks, labels, and projects for agent workflows.",
+      "version": "1.0.0",
+      "author": "xuzhen97",
+      "category": "system-integration",
+      "icon": "list-check",
+      "path": "Plugin/VCPVikunjaBridge"
+    },
+    {
+      "name": "AgentSkills",
+      "displayName": "智能技能插件",
+      "description": "实现 Agent Skills 开放标准，允许宿主发现、加载和执行 skills 目录中的技能。",
+      "version": "1.0.0",
+      "author": "VCP Team",
+      "category": "automation",
+      "icon": "sparkles",
+      "path": "Plugin/AgentSkills"
+    }
+  ]
+}
