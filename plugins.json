@@ -8,7 +8,8 @@
       "author": "xuzhen97",
       "category": "system-integration",
       "icon": "list-check",
-      "path": "Plugin/VCPVikunjaBridge"
+      "path": "Plugin/VCPVikunjaBridge",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/xuzhen97/VCPPlugins/main/dist/VCPVikunjaBridge.zip"
     },
     {
       "name": "AgentSkills",
@@ -18,7 +19,8 @@
       "author": "VCP Team",
       "category": "automation",
       "icon": "sparkles",
-      "path": "Plugin/AgentSkills"
+      "path": "Plugin/AgentSkills",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/xuzhen97/VCPPlugins/main/dist/AgentSkills.zip"
     }
   ]
 }
