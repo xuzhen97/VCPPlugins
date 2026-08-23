@@ -32,7 +32,7 @@
       },
       {
         "commandIdentifier": "ListTasks",
-        "description": "查询任务列表。\n参数:\n- done (可选): true=已完成 / false=未完成(默认) / all=全部\n- projectId (可选): 按项目 id 过滤\n- search (可选): 关键词搜索\n- limit (可选): 返回条数上限, 默认50, 最大200\n- filter (可选): 高级用法, 直接透传 Vikunja 原生过滤语法, 如 \"done = false && due_date < now\"\n调用示例:",
+        "description": "查询任务列表（自动翻页获取全量，不受服务端单页50条限制）。\n参数:\n- done (可选): true=已完成 / false=未完成(默认) / all=全部\n- projectId (可选): 按项目 id 过滤\n- search (可选): 关键词搜索\n- limit (可选): 返回条数上限, 默认50, 最大500, 超出会截断并提示\n- filter (可选): 高级用法, 直接透传 Vikunja 原生过滤语法, 如 \"done = false && due_date < now\"\n注意: 输出中 id: 是全局唯一数字id，是 CompleteTask/UpdateTask/DeleteTask 的 taskId 唯一合法取值; identifier(如 #211) 仅是项目内展示编号，两者经常不一致，切勿混用!\n调用示例:",
         "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」Nova「末」,\ntool_name:「始」VCPVikunjaBridge「末」,\ncommand:「始」ListTasks「末」,\ndone:「始」false「末」\n<<<[END_TOOL_REQUEST]>>>"
       },
       {
@@ -42,17 +42,17 @@
       },
       {
         "commandIdentifier": "UpdateTask",
-        "description": "更新任务字段。\n参数:\n- taskId (必需): 任务 id (数字)\n- title / description / dueDate / priority (可选): 同 CreateTask\n- done (可选): true/false 是否完成\n- is_favorite (可选): true/false 是否收藏\n至少提供一个可更新字段。",
+        "description": "更新任务字段。\n参数:\n- taskId (必需): 任务全局数字id，必须取自 ListTasks 输出的 id: 字段（全局唯一数字id），不要用 #开头的 identifier（那是项目内展示编号，与全局id经常不一致）\n- title / description / dueDate / priority (可选): 同 CreateTask\n- done (可选): true/false 是否完成\n- is_favorite (可选): true/false 是否收藏\n至少提供一个可更新字段。",
         "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」Nova「末」,\ntool_name:「始」VCPVikunjaBridge「末」,\ncommand:「始」UpdateTask「末」,\ntaskId:「始」42「末」,\ndueDate:「始」2026-08-30「末」,\npriority:「始」4「末」\n<<<[END_TOOL_REQUEST]>>>"
       },
       {
         "commandIdentifier": "CompleteTask",
-        "description": "将任务标记为已完成。\n参数:\n- taskId (必需): 任务 id (数字)",
+        "description": "将任务标记为已完成。\n参数:\n- taskId (必需): 任务全局数字id，必须取自 ListTasks 输出的 id: 字段（全局唯一数字id），不要用 #开头的 identifier（那是项目内展示编号，与全局id经常不一致）",
         "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」Nova「末」,\ntool_name:「始」VCPVikunjaBridge「末」,\ncommand:「始」CompleteTask「末」,\ntaskId:「始」42「末」\n<<<[END_TOOL_REQUEST]>>>"
       },
       {
         "commandIdentifier": "DeleteTask",
-        "description": "永久删除任务（不可恢复，慎用！）。\n参数:\n- taskId (必需): 任务 id (数字)",
+        "description": "永久删除任务（不可恢复，慎用！）。\n参数:\n- taskId (必需): 任务全局数字id，必须取自 ListTasks 输出的 id: 字段（全局唯一数字id），不要用 #开头的 identifier（那是项目内展示编号，与全局id经常不一致）",
         "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」Nova「末」,\ntool_name:「始」VCPVikunjaBridge「末」,\ncommand:「始」DeleteTask「末」,\ntaskId:「始」99「末」\n<<<[END_TOOL_REQUEST]>>>"
       },
       {

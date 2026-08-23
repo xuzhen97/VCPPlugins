@@ -133,7 +133,8 @@ async function getProjectMap(client) {
 
 function fmtTaskLine(t, projectMap) {
     const parts = [];
-    if (t.identifier || t.id != null) parts.push(`**[${t.identifier || `#${t.id}`}]**`);
+    // 全局 id 醒目前置（taskId 的唯一合法来源），identifier 仅作展示，避免编号错位
+    if (t.id != null) parts.push(`**[id:${t.id}${t.identifier ? ` · ${t.identifier}` : ''}]**`);
     parts.push(t.title || '(无标题)');
     const meta = [];
     if (projectMap && t.project_id != null) {
@@ -209,7 +210,8 @@ async function cmdListLabels(client) {
 
 async function cmdListTasks(client, args) {
     const done = String(args.done ?? 'false').toLowerCase(); // true / false / all
-    const query = { per_page: clampInt(args.limit, 1, 200, 50) };
+    const limit = clampInt(args.limit, 1, 500, 50);
+    const query = {};
     if (args.search) query.s = String(args.search);
     if (args.sortBy) query.sort_by = String(args.sortBy);
 
@@ -227,12 +229,16 @@ async function cmdListTasks(client, args) {
         if (conds.length > 0) query.filter = conds.join(' && ');
     }
 
-    const tasks = await client.tasks.getTasks(query);
+    // 自动翻页获取全量后截断（Vikunja 服务端单页硬上限50，必须翻页）
+    let tasks = await client.tasks.getTasksAll(query);
+    const truncated = Array.isArray(tasks) && tasks.length > limit;
+    if (truncated) tasks = tasks.slice(0, limit);
     const projectMap = await getProjectMap(client);
     const scope = args.filter
         ? '自定义过滤'
         : `done=${done}${args.projectId ? `, 项目 ${args.projectId}` : ''}${args.search ? `, 关键词"${args.search}"` : ''}`;
-    return renderTaskSection(`任务列表（${scope}）`, tasks, projectMap);
+    const note = truncated ? `\n\n> ⚠️ 结果已按 limit=${limit} 截断，可用 search/projectId/filter 缩小范围。` : '';
+    return renderTaskSection(`任务列表（${scope}）`, tasks, projectMap) + note;
 }
 
 async function cmdCreateTask(client, args) {
@@ -260,7 +266,7 @@ async function cmdCreateTask(client, args) {
     const task = await client.tasks.putProjectsForIdTasks({ id: projectId }, body);
     let text =
         `✅ 任务创建成功\n\n` +
-        `- **[${task.identifier || `#${task.id}`}]** ${task.title}\n` +
+        `- **[id:${task.id}${task.identifier ? ` · ${task.identifier}` : ''}]** ${task.title}\n` +
         `- 项目 id: ${projectId}${task.due_date ? `\n- 截止: ${fmtDate(new Date(task.due_date))}` : ''}`;
     if (warnings.length > 0) text += `\n\n⚠️ ${warnings.join('；')}`;
     return text;
@@ -322,7 +328,7 @@ async function cmdUpdateTask(client, args) {
     const state = task.done ? '已完成 ✅' : '未完成';
     return (
         `✅ 任务更新成功\n\n` +
-        `- **[${task.identifier || `#${task.id}`}]** ${task.title}\n` +
+        `- **[id:${task.id}${task.identifier ? ` · ${task.identifier}` : ''}]** ${task.title}\n` +
         `- 状态: ${state}${task.due_date ? `\n- 截止: ${fmtDate(new Date(task.due_date))}` : ''}`
     );
 }
