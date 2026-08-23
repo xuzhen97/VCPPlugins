@@ -16,7 +16,7 @@ xuzhen97 的 VCP 插件仓库 —— VCPToolBox 生态的自用插件集合。
 
 | 插件 | 版本 | 说明 |
 |---|---|---|
-| [VCPVikunjaBridge](Plugin/VCPVikunjaBridge/) | 2.0.0 | Vikunja 任务管理桥接：任务增删改查、项目标签、周报日报，零 npm 依赖 |
+| [VCPVikunjaBridge](Plugin/VCPVikunjaBridge/) | 2.0.1 | Vikunja 任务管理桥接：任务增删改查、项目标签、周报日报，零 npm 依赖 |
 | [AgentSkills](Plugin/AgentSkills/) | 1.0.0 | Agent Skills 开放标准实现，发现/加载/执行技能 |
 
 ## 部署到 VCP 服务器

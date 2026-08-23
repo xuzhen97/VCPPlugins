@@ -1,7 +1,7 @@
 {
   "manifestVersion": "1.0.0",
   "name": "VCPVikunjaBridge",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "displayName": "Vikunja 任务桥",
   "description": "连接自建 Vikunja 任务管理系统。支持查询/创建/更新/完成/删除任务，管理项目与标签，并可直接生成周报与日报。",
   "author": "Nova",
