@@ -2,9 +2,9 @@
   "plugins": [
     {
       "name": "VCPVikunjaBridge",
-      "displayName": "Vikunja API Bridge",
-      "description": "Direct Vikunja API tool plugin for listing and creating tasks, labels, and projects for agent workflows.",
-      "version": "1.0.0",
+      "displayName": "Vikunja 任务桥",
+      "description": "连接自建 Vikunja 任务系统：任务增删改查、项目与标签管理、周报/日报一键生成。synchronous/stdio 架构，零 npm 依赖。",
+      "version": "2.0.0",
       "author": "xuzhen97",
       "category": "system-integration",
       "icon": "list-check",
