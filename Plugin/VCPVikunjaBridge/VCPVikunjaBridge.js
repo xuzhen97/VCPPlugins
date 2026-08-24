@@ -208,26 +208,46 @@ async function cmdListLabels(client) {
     return `### 标签列表（共 ${labels.length} 个）\n\n${lines.join('\n')}\n\n> 创建任务时可直接使用标签名称，插件会自动解析为 id。`;
 }
 
+/**
+ * 宽容解析 done 参数：接受多种常见变体，非法值明确报错（绝不静默忽略）。
+ * 背景：曾出现 done=1 被静默忽略→返回全部任务，被误判为"done参数失效"。
+ */
+function parseDoneArg(v) {
+    if (v === undefined || v === null || v === '') return 'false';
+    const s = String(v).trim().toLowerCase();
+    if (['true', '1', 'yes', 'y', '是', '已完成', 'done'].includes(s)) return 'true';
+    if (['false', '0', 'no', 'n', '否', '未完成', 'open', 'undone'].includes(s)) return 'false';
+    if (['all', 'any', '*', '全部', '所有'].includes(s)) return 'all';
+    throw new UsageError(`done 参数值"${v}"无法识别。合法值: true / false / all（也接受 1/0/是/否 等变体）`);
+}
+
 async function cmdListTasks(client, args) {
-    const done = String(args.done ?? 'false').toLowerCase(); // true / false / all
+    const done = parseDoneArg(args.done); // true / false / all（宽容解析，非法值报错）
     const limit = clampInt(args.limit, 1, 500, 50);
     const query = {};
     if (args.search) query.s = String(args.search);
     if (args.sortBy) query.sort_by = String(args.sortBy);
 
+    const conds = [];
     if (args.filter) {
         // 高级模式：原生 filter 直接透传（语法见 https://vikunja.io/docs/filters）
-        query.filter = String(args.filter);
+        conds.push(`(${String(args.filter)})`);
     } else {
-        const conds = [];
         if (done === 'true') conds.push('done = true');
         else if (done === 'false') conds.push('done = false');
         // done === 'all' 时不加条件
         if (args.projectId != null && args.projectId !== '') {
             conds.push(`project_id = ${Number(args.projectId)}`);
         }
-        if (conds.length > 0) query.filter = conds.join(' && ');
     }
+    // priority 筛选在两种模式下均可用：支持 3 / >=3 / <=4 / >1 / <5
+    if (args.priority != null && args.priority !== '') {
+        const p = String(args.priority).trim().replace(/\s+/g, '');
+        if (/^\d+$/.test(p)) conds.push(`priority = ${p}`);
+        else if (/^(>=|<=|>|<)\d+$/.test(p)) conds.push(`priority ${p}`);
+        else throw new UsageError(`priority 参数值"${args.priority}"无法识别。支持: 3 / >=3 / <=4 / >1 / <5`);
+    }
+    if (conds.length > 0) query.filter = conds.join(' && ');
 
     // 自动翻页获取全量后截断（Vikunja 服务端单页硬上限50，必须翻页）
     let tasks = await client.tasks.getTasksAll(query);
@@ -359,7 +379,8 @@ async function cmdWeekReport(client, args) {
     ]);
 
     return [
-        `# 📋 ${label}任务报告（${fmtDate(start)} ~ ${fmtDate(end)}）`,
+        `# 📋 ${label}任务报告`,
+        `> 📐 统计口径：按完成时间（done_at）划分，区间 ${fmtDate(start)} 00:00 ~ ${fmtDate(end)} 00:00（UTC+8，周一为周起点）`,
         '',
         renderTaskSection(`${label}已完成的任务`, completedTasks, projectMap),
         '',

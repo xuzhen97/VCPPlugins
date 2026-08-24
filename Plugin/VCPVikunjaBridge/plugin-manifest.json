@@ -1,7 +1,7 @@
 {
   "manifestVersion": "1.0.0",
   "name": "VCPVikunjaBridge",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "displayName": "Vikunja 任务桥",
   "description": "连接自建 Vikunja 任务管理系统。支持查询/创建/更新/完成/删除任务，管理项目与标签，并可直接生成周报与日报。",
   "author": "Nova",
@@ -32,7 +32,7 @@
       },
       {
         "commandIdentifier": "ListTasks",
-        "description": "查询任务列表（自动翻页获取全量，不受服务端单页50条限制）。\n参数:\n- done (可选): true=已完成 / false=未完成(默认) / all=全部\n- projectId (可选): 按项目 id 过滤\n- search (可选): 关键词搜索\n- limit (可选): 返回条数上限, 默认50, 最大500, 超出会截断并提示\n- filter (可选): 高级用法, 直接透传 Vikunja 原生过滤语法, 如 \"done = false && due_date < now\"\n注意: 输出中 id: 是全局唯一数字id，是 CompleteTask/UpdateTask/DeleteTask 的 taskId 唯一合法取值; identifier(如 #211) 仅是项目内展示编号，两者经常不一致，切勿混用!\n调用示例:",
+        "description": "查询任务列表（自动翻页获取全量，不受服务端单页50条限制）。\n参数:\n- done (可选): true=已完成 / false=未完成(默认) / all=全部（宽容解析: 也接受1/0/是/否等变体, 非法值会报错）\n- projectId (可选): 按项目 id 过滤\n- search (可选): 关键词搜索\n- limit (可选): 返回条数上限, 默认50, 最大500, 超出会截断并提示\n- priority (可选): 按优先级过滤, 支持 3 / >=3 / <=4 / >1 / <5\n- filter (可选): 高级用法, 直接透传 Vikunja 原生过滤语法, 如 \"done = false && due_date < now\"\n注意: 输出中 id: 是全局唯一数字id，是 CompleteTask/UpdateTask/DeleteTask 的 taskId 唯一合法取值; identifier(如 #211) 仅是项目内展示编号，两者经常不一致，切勿混用!\n调用示例:",
         "example": "<<<[TOOL_REQUEST]>>>\nmaid:「始」Nova「末」,\ntool_name:「始」VCPVikunjaBridge「末」,\ncommand:「始」ListTasks「末」,\ndone:「始」false「末」\n<<<[END_TOOL_REQUEST]>>>"
       },
       {
